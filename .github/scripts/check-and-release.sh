@@ -1,14 +1,16 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-SWAGGER_FILE="generator/swagger/telegram-bot-api.json"
-TAG="v${VERSION}"
+tag="v${VERSION:?API version is required}"
+asset="generator/build/swagger/telegram-bot-api.json"
+test -s "$asset"
 
-# Check if release exists
-if ! gh release view "$TAG" >/dev/null 2>&1; then
-  echo "No release found for $TAG, creating new release"
-  gh release create "$TAG" "$SWAGGER_FILE" --title "$TAG" --notes "Telegram Bot API Swagger specification v${VERSION}"
-  echo "Release $TAG created successfully"
-else
-  echo "Release $TAG already exists, no update needed"
+published_tags=$(gh api --paginate "repos/${GITHUB_REPOSITORY:?Repository is required}/releases?per_page=100" --jq '.[].tag_name')
+if grep -Fxq "$tag" <<< "$published_tags"; then
+  echo "Release $tag already exists"
+  exit 0
 fi
+
+gh release create "$tag" "$asset" --repo "$GITHUB_REPOSITORY" \
+  --target "${GITHUB_SHA:?Commit is required}" --title "$tag" \
+  --notes "Telegram Bot API Swagger specification $tag"

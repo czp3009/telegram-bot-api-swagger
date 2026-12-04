@@ -1,65 +1,20 @@
 # Telegram Bot API Swagger
 
-A Kotlin Multiplatform tool that generates an OpenAPI/Swagger specification from the
-[official Telegram Bot API documentation](https://core.telegram.org/bots/api).
+A Kotlin/JVM tool that turns the [official Telegram Bot API HTML](https://core.telegram.org/bots/api) into OpenAPI 3.0
+JSON.
 
-## Features
-
-- Fetches the latest Telegram Bot API documentation from the official website
-- Parses API methods and object types from the HTML documentation
-- Generates an OpenAPI 3.0 JSON specification
-- Supports JVM and native targets for Windows, Linux, and macOS
-
-## Usage
-
-For local generation, the JVM target is usually the quickest option:
+Run with JDK 21 or later.
 
 ```bash
-./gradlew :generator:jvmRun
+./gradlew :generator:check :generator:run
 ```
 
-On Windows:
+Use `.\gradlew.bat` on Windows. The generator fetches Telegram's documentation over HTTPS. To reproduce a comparison
+against a downloaded snapshot, pass its path to `:generator:run --args`.
 
-```powershell
-.\gradlew.bat :generator:jvmRun
-```
-
-Native executable targets are also available.
-
-### Linux
-
-```bash
-./gradlew :generator:runReleaseExecutableLinuxX64
-```
-
-### macOS (Intel)
-
-```bash
-./gradlew :generator:runReleaseExecutableMacosX64
-```
-
-### macOS (Apple Silicon)
-
-```bash
-./gradlew :generator:runReleaseExecutableMacosArm64
-```
-
-### Windows
-
-```cmd
-gradlew.bat :generator:runReleaseExecutableMingwX64
-```
-
-## Output
-
-The generator creates a `swagger` directory in the `generator` module and writes:
-
-```text
-generator/swagger/telegram-bot-api.json
-```
-
-This JSON file contains Telegram Bot API methods, request parameters, object schemas, response wrappers, file-upload
-request bodies, and documented union types. It can be used with tools like Swagger UI, Postman, or client generators.
+The output is `generator/build/swagger/telegram-bot-api.json`. The generator validates the document before writing it.
+The release workflow publishes new API versions and exposes the generated file as a workflow artifact for manual
+validation runs.
 
 ## License
 
